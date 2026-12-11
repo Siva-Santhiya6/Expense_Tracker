@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpenseFlow – Smart Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ============ HEADER ============ -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#dashboard" class="logo"><span class="logo-mark">₹</span> ExpenseFlow</a>
+      <nav id="mainNav" class="nav" aria-label="Main navigation">
+        <a href="#dashboard">Dashboard</a>
+        <a href="#transactions">Transactions</a>
+        <a href="#analytics">Analytics</a>
+        <a href="#settings">Settings</a>
+      </nav>
+      <div class="header-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark or light theme">🌙</button>
+        <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ============ WELCOME + SUMMARY ============ -->
+    <section id="dashboard" class="section">
+      <div class="welcome glass">
+        <div>
+          <h1>Welcome to ExpenseFlow</h1>
+          <p class="muted">Track your spending. Manage your money smarter.</p>
+          <p class="date-chip" id="currentDate"></p>
+        </div>
+        <button class="btn primary" type="button" data-action="add">+ Add Expense</button>
+      </div>
+
+      <div class="cards">
+        <article class="card glass"><span class="card-icon">💳</span><p class="muted">Total Expenses</p><h2 id="totalExpenses">₹0.00</h2></article>
+        <article class="card glass"><span class="card-icon">📅</span><p class="muted">Today's Expenses</p><h2 id="todayExpenses">₹0.00</h2></article>
+        <article class="card glass"><span class="card-icon">📈</span><p class="muted">Monthly Expenses</p><h2 id="monthExpenses">₹0.00</h2></article>
+        <article class="card glass"><span class="card-icon">🧾</span><p class="muted">Total Transactions</p><h2 id="totalCount">0</h2></article>
+      </div>
+
+      <!-- Budget panel -->
+      <div class="glass panel budget">
+        <div class="panel-head">
+          <h3>Monthly Budget</h3>
+          <span id="budgetPercent" class="pill">No budget set</span>
+        </div>
+        <div class="progress" aria-hidden="true"><div id="budgetBar" class="progress-bar"></div></div>
+        <div class="budget-stats">
+          <div><span class="muted">Budget</span><strong id="budgetAmount">—</strong></div>
+          <div><span class="muted">Spent this month</span><strong id="budgetSpent">₹0.00</strong></div>
+          <div><span class="muted">Remaining</span><strong id="budgetRemaining">—</strong></div>
+        </div>
+        <p id="budgetMessage" class="budget-message" role="status" hidden></p>
+      </div>
+    </section>
+
+    <!-- ============ TRANSACTIONS ============ -->
+    <section id="transactions" class="section">
+      <div class="section-head">
+        <h2>Recent Transactions</h2>
+        <button class="btn primary" type="button" data-action="add">+ Add Expense</button>
+      </div>
+
+      <div class="filters glass">
+        <input id="searchInput" type="search" placeholder="Search by title or category…" aria-label="Search expenses">
+        <select id="categoryFilter" aria-label="Filter by category"></select>
+        <select id="dateFilter" aria-label="Filter by date">
+          <option value="all">All Dates</option>
+          <option value="today">Today</option>
+          <option value="week">This Week</option>
+          <option value="month">This Month</option>
+          <option value="year">This Year</option>
+          <option value="custom">Custom Range</option>
+        </select>
+        <select id="sortSelect" aria-label="Sort expenses">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="highest">Highest Amount</option>
+          <option value="lowest">Lowest Amount</option>
+        </select>
+        <div id="customRange" class="custom-range" hidden>
+          <label>From <input type="date" id="rangeFrom"></label>
+          <label>To <input type="date" id="rangeTo"></label>
+        </div>
+      </div>
+
+      <div class="glass table-wrap">
+        <table class="table" id="expenseTable">
+          <thead>
+            <tr><th>Title</th><th>Category</th><th>Amount</th><th>Date</th><th>Payment</th><th>Description</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="expenseBody"></tbody>
+        </table>
+        <div id="emptyState" class="empty" hidden>
+          <div class="empty-icon">🪙</div>
+          <h3 id="emptyTitle">No expenses yet</h3>
+          <p class="muted" id="emptyText">Start tracking by adding your first expense.</p>
+          <button class="btn primary" type="button" data-action="add">+ Add Expense</button>
+        </div>
+      </div>
+      <p class="muted result-count" id="resultCount"></p>
+    </section>
+
+    <!-- ============ ANALYTICS ============ -->
+    <section id="analytics" class="section">
+      <div class="section-head"><h2>Expense Analytics</h2></div>
+      <div class="stat-row">
+        <div class="glass stat"><span class="muted">Highest Spending Category</span><strong id="topCategory">—</strong><small id="topCategoryAmount" class="muted"></small></div>
+        <div class="glass stat"><span class="muted">Average Expense</span><strong id="avgExpense">₹0.00</strong><small class="muted">per transaction</small></div>
+      </div>
+      <div class="chart-grid">
+        <div class="glass panel">
+          <h3>Category-wise Analysis</h3>
+          <div class="category-chart">
+            <div id="donut" class="donut" role="img" aria-label="Category distribution chart"><span id="donutLabel">No data</span></div>
+            <ul id="categoryList" class="legend"></ul>
+          </div>
+        </div>
+        <div class="glass panel">
+          <h3>Monthly Overview (Last 6 Months)</h3>
+          <div id="monthChart" class="bar-chart" role="img" aria-label="Monthly expenses bar chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section id="settings" class="section">
+      <div class="section-head"><h2>Settings</h2></div>
+      <div class="settings-grid">
+        <div class="glass panel">
+          <h3>Monthly Budget</h3>
+          <form id="budgetForm" class="inline-form" novalidate>
+            <input type="number" id="budgetInput" min="1" step="0.01" placeholder="e.g. 20000" aria-label="Monthly budget in rupees">
+            <button class="btn primary" type="submit">Save Budget</button>
+          </form>
+          <small class="error" id="budgetError"></small>
+        </div>
+        <div class="glass panel">
+          <h3>Data</h3>
+          <div class="btn-row">
+            <button id="exportBtn" class="btn" type="button">⬇ Export CSV</button>
+            <button id="clearBtn" class="btn danger" type="button">Clear All Data</button>
+          </div>
+          <p class="muted small">Your data is stored only in this browser (LocalStorage).</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer muted">ExpenseFlow © <span id="year"></span> — built with HTML, CSS &amp; Vanilla JavaScript</footer>
+
+  <!-- ============ ADD / EDIT MODAL ============ -->
+  <dialog id="expenseDialog" class="dialog">
+    <form id="expenseForm" novalidate>
+      <div class="dialog-head">
+        <h3 id="dialogTitle">Add Expense</h3>
+        <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+      </div>
+      <input type="hidden" id="expenseId">
+      <div class="form-grid">
+        <label class="field full">Expense Title *
+          <input id="title" type="text" maxlength="60" placeholder="e.g. Lunch at cafe" required>
+          <small class="error" data-error="title"></small>
+        </label>
+        <label class="field">Amount (₹) *
+          <input id="amount" type="number" step="0.01" min="0" placeholder="0.00" required>
+          <small class="error" data-error="amount"></small>
+        </label>
+        <label class="field">Date *
+          <input id="date" type="date" required>
+          <small class="error" data-error="date"></small>
+        </label>
+        <label class="field">Category *
+          <select id="category" required></select>
+          <small class="error" data-error="category"></small>
+        </label>
+        <label class="field">Payment Method *
+          <select id="payment" required></select>
+          <small class="error" data-error="payment"></small>
+        </label>
+        <label class="field full">Description (optional)
+          <textarea id="description" rows="3" maxlength="200" placeholder="Add a note…"></textarea>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary" id="saveBtn">Save Expense</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ CONFIRM DIALOG ============ -->
+  <dialog id="confirmDialog" class="dialog small-dialog">
+    <h3 id="confirmTitle">Delete expense?</h3>
+    <p class="muted" id="confirmText">This action cannot be undone.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="confirmNo">Cancel</button>
+      <button type="button" class="btn danger" id="confirmYes">Delete</button>
+    </div>
+  </dialog>
+
+  <div id="toastContainer" class="toasts" aria-live="polite"></div>
+  <script src="js/script.js"></script>
+</body>
+</html>
